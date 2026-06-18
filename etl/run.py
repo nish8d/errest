@@ -1,21 +1,52 @@
-from etl.extract import extract_all
-from etl.transform import transform_all
-from etl.load import load_all
+import sys
+import pandas as pd
+
+from db.connection import SessionLocal
+from etl.extract import ENTITY_FILES, DATA_DIR
+from etl.transform import TRANSFORMERS
+from etl.load import MODELS, upsert_dataframe
+
+
+def process_entity(session, entity: str) -> int:
+    """Extract, transform, and load a single entity. Returns rows loaded."""
+    path = DATA_DIR / ENTITY_FILES[entity]
+    df = pd.read_csv(path)
+    df = TRANSFORMERS[entity](df)
+    return upsert_dataframe(session, MODELS[entity], df)
+
+
+def run_pipeline(session):
+    """Process every entity in isolation.
+
+    Returns (loaded, failed) lists of entity names. A failure in one entity
+    is caught, logged, and rolled back so the rest still load.
+    """
+    loaded, failed = [], []
+    for entity in ENTITY_FILES:
+        try:
+            count = process_entity(session, entity)
+            loaded.append(entity)
+            print(f"  Loaded {entity}: {count} rows")
+        except Exception as exc:
+            session.rollback()
+            failed.append(entity)
+            print(f"  FAILED {entity}: {type(exc).__name__}: {exc}")
+    return loaded, failed
 
 
 def run():
-    print("=== ETL Pipeline Starting ===")
+    print("=== ETL Pipeline Starting ===\n")
+    session = SessionLocal()
+    try:
+        loaded, failed = run_pipeline(session)
+    finally:
+        session.close()
 
-    print("\n[1/3] Extracting...")
-    raw = extract_all()
-
-    print("\n[2/3] Transforming...")
-    clean = transform_all(raw)
-
-    print("\n[3/3] Loading...")
-    load_all(clean)
-
-    print("\n=== ETL Pipeline Complete ===")
+    total = len(ENTITY_FILES)
+    print(f"\n=== ETL Pipeline Complete: Loaded {len(loaded)}/{total} entities ===")
+    if failed:
+        print(f"Failed: {', '.join(failed)}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
