@@ -142,9 +142,11 @@ def test_update_missing_returns_404(client, cfg):
 
 @pytest.mark.parametrize("cfg", ENTITY_CONFIGS, ids=IDS)
 def test_delete_then_get_404(client, cfg):
-    item = client.post(f"/{cfg['prefix']}", json=cfg["create"]).json()
-    assert client.delete(f"/{cfg['prefix']}/{item['id']}").status_code == 204
-    assert client.get(f"/{cfg['prefix']}/{item['id']}").status_code == 404
+    resp = client.post(f"/{cfg['prefix']}", json=cfg["create"])
+    assert resp.status_code == 201, resp.text
+    item_id = resp.json()["id"]
+    assert client.delete(f"/{cfg['prefix']}/{item_id}").status_code == 204
+    assert client.get(f"/{cfg['prefix']}/{item_id}").status_code == 404
 
 
 @pytest.mark.parametrize("cfg", ENTITY_CONFIGS, ids=IDS)
@@ -167,7 +169,7 @@ def test_name_search_finds_record(client, created):
 def test_filter_finds_record(client, cfg, param, value):
     item = client.post(f"/{cfg['prefix']}", json=cfg["create"]).json()
     try:
-        data = client.get(f"/{cfg['prefix']}?{param}={value}").json()["data"]
+        data = client.get(f"/{cfg['prefix']}", params={param: value}).json()["data"]
         assert any(row["id"] == item["id"] for row in data)
     finally:
         client.delete(f"/{cfg['prefix']}/{item['id']}")

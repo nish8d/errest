@@ -5,6 +5,9 @@ class DummySession:
     def __init__(self):
         self.rolled_back = 0
 
+    def commit(self):
+        pass
+
     def rollback(self):
         self.rolled_back += 1
 

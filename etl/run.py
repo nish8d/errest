@@ -25,6 +25,7 @@ def run_pipeline(session) -> tuple[list[str], list[str]]:
     for entity in ENTITY_FILES:
         try:
             count = process_entity(session, entity)
+            session.commit()
             loaded.append(entity)
             print(f"  Loaded {entity}: {count} rows")
         except Exception as exc:
