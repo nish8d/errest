@@ -49,7 +49,7 @@ def update_location(location_id: str, data: LocationCreate, db: Session = Depend
     location = db.query(Location).filter(Location.id == location_id).first()
     if not location:
         raise HTTPException(status_code=404, detail=f"Location with id '{location_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(location, key, value)
     db.commit()
     db.refresh(location)

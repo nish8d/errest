@@ -55,7 +55,7 @@ def update_sorcery(sorcery_id: str, data: SorceryCreate, db: Session = Depends(g
     sorcery = db.query(Sorcery).filter(Sorcery.id == sorcery_id).first()
     if not sorcery:
         raise HTTPException(status_code=404, detail=f"Sorcery with id '{sorcery_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(sorcery, key, value)
     db.commit()
     db.refresh(sorcery)

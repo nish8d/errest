@@ -49,7 +49,7 @@ def update_item(item_id: str, data: ItemCreate, db: Session = Depends(get_db)):
     item = db.query(Item).filter(Item.id == item_id).first()
     if not item:
         raise HTTPException(status_code=404, detail=f"Item with id '{item_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(item, key, value)
     db.commit()
     db.refresh(item)

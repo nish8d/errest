@@ -55,7 +55,7 @@ def update_incantation(incantation_id: str, data: IncantationCreate, db: Session
     incantation = db.query(Incantation).filter(Incantation.id == incantation_id).first()
     if not incantation:
         raise HTTPException(status_code=404, detail=f"Incantation with id '{incantation_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(incantation, key, value)
     db.commit()
     db.refresh(incantation)

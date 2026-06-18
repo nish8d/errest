@@ -55,7 +55,7 @@ def update_armor(armor_id: str, data: ArmorCreate, db: Session = Depends(get_db)
     armor = db.query(Armor).filter(Armor.id == armor_id).first()
     if not armor:
         raise HTTPException(status_code=404, detail=f"Armor with id '{armor_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(armor, key, value)
     db.commit()
     db.refresh(armor)

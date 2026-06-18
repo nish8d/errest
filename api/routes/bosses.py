@@ -49,7 +49,7 @@ def update_boss(boss_id: str, data: BossCreate, db: Session = Depends(get_db)):
     boss = db.query(Boss).filter(Boss.id == boss_id).first()
     if not boss:
         raise HTTPException(status_code=404, detail=f"Boss with id '{boss_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(boss, key, value)
     db.commit()
     db.refresh(boss)

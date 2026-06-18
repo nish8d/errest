@@ -46,7 +46,7 @@ def update_talisman(talisman_id: str, data: TalismanCreate, db: Session = Depend
     talisman = db.query(Talisman).filter(Talisman.id == talisman_id).first()
     if not talisman:
         raise HTTPException(status_code=404, detail=f"Talisman with id '{talisman_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(talisman, key, value)
     db.commit()
     db.refresh(talisman)

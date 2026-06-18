@@ -55,7 +55,7 @@ def update_weapon(weapon_id: str, data: WeaponCreate, db: Session = Depends(get_
     weapon = db.query(Weapon).filter(Weapon.id == weapon_id).first()
     if not weapon:
         raise HTTPException(status_code=404, detail=f"Weapon with id '{weapon_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(weapon, key, value)
     db.commit()
     db.refresh(weapon)

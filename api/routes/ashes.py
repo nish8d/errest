@@ -49,7 +49,7 @@ def update_ash(ash_id: str, data: AshCreate, db: Session = Depends(get_db)):
     ash = db.query(Ash).filter(Ash.id == ash_id).first()
     if not ash:
         raise HTTPException(status_code=404, detail=f"Ash with id '{ash_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(ash, key, value)
     db.commit()
     db.refresh(ash)

@@ -46,7 +46,7 @@ def update_spirit(spirit_id: str, data: SpiritCreate, db: Session = Depends(get_
     spirit = db.query(Spirit).filter(Spirit.id == spirit_id).first()
     if not spirit:
         raise HTTPException(status_code=404, detail=f"Spirit with id '{spirit_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(spirit, key, value)
     db.commit()
     db.refresh(spirit)

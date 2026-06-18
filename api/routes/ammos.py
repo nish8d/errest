@@ -49,7 +49,7 @@ def update_ammo(ammo_id: str, data: AmmoCreate, db: Session = Depends(get_db)):
     ammo = db.query(Ammo).filter(Ammo.id == ammo_id).first()
     if not ammo:
         raise HTTPException(status_code=404, detail=f"Ammo with id '{ammo_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(ammo, key, value)
     db.commit()
     db.refresh(ammo)

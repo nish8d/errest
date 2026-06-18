@@ -46,7 +46,7 @@ def update_creature(creature_id: str, data: CreatureCreate, db: Session = Depend
     creature = db.query(Creature).filter(Creature.id == creature_id).first()
     if not creature:
         raise HTTPException(status_code=404, detail=f"Creature with id '{creature_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(creature, key, value)
     db.commit()
     db.refresh(creature)

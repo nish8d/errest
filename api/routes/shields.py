@@ -55,7 +55,7 @@ def update_shield(shield_id: str, data: ShieldCreate, db: Session = Depends(get_
     shield = db.query(Shield).filter(Shield.id == shield_id).first()
     if not shield:
         raise HTTPException(status_code=404, detail=f"Shield with id '{shield_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(shield, key, value)
     db.commit()
     db.refresh(shield)

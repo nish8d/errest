@@ -46,7 +46,7 @@ def update_class(class_id: str, data: ClassCreate, db: Session = Depends(get_db)
     cls = db.query(Class_).filter(Class_.id == class_id).first()
     if not cls:
         raise HTTPException(status_code=404, detail=f"Class with id '{class_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(cls, key, value)
     db.commit()
     db.refresh(cls)

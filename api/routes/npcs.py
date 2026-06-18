@@ -46,7 +46,7 @@ def update_npc(npc_id: str, data: NPCCreate, db: Session = Depends(get_db)):
     npc = db.query(NPC).filter(NPC.id == npc_id).first()
     if not npc:
         raise HTTPException(status_code=404, detail=f"NPC with id '{npc_id}' not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+    for key, value in data.model_dump().items():
         setattr(npc, key, value)
     db.commit()
     db.refresh(npc)

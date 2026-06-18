@@ -208,3 +208,20 @@ def test_pagination_stable_offset_limit(client):
     finally:
         for i in ids:
             client.delete(f"/weapons/{i}")
+
+
+# --- PUT replaces the whole record; omitted optional fields become null (verifies A1) ---
+
+def test_put_replaces_omitted_fields_with_null(client):
+    created = client.post(
+        "/weapons", json={"name": "Replace Me", "category": "Cat", "weight": 5.0}
+    ).json()
+    try:
+        resp = client.put(f"/weapons/{created['id']}", json={"name": "Replace Me"})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["name"] == "Replace Me"
+        assert body["category"] is None
+        assert body["weight"] is None
+    finally:
+        client.delete(f"/weapons/{created['id']}")
