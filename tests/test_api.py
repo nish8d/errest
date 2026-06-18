@@ -292,3 +292,16 @@ def test_create_wrong_type_returns_422(client):
 
 def test_list_limit_zero_returns_422(client):
     assert client.get("/weapons", params={"limit": 0}).status_code == 422
+
+
+# --- Health check & CORS ---
+
+def test_health_returns_ok(client):
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "ok"
+
+
+def test_cors_header_present(client):
+    resp = client.get("/weapons", headers={"Origin": "http://example.com"})
+    assert resp.headers.get("access-control-allow-origin") in ("*", "http://example.com")

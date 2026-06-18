@@ -1,4 +1,11 @@
-from fastapi import FastAPI
+import os
+
+from fastapi import FastAPI, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from db.connection import get_db
 from api.routes import (
     weapons, armors, shields, ammos, items, bosses,
     creatures, npcs, locations, classes, sorceries,
@@ -9,6 +16,14 @@ app = FastAPI(
     title="Elden Ring API",
     description="REST API for Elden Ring game data",
     version="1.0.0",
+)
+
+origins = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(weapons.router)
@@ -31,3 +46,12 @@ app.include_router(talismans.router)
 @app.get("/")
 def root():
     return {"message": "Elden Ring API", "docs": "/docs"}
+
+
+@app.get("/health")
+def health(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        return {"status": "ok"}
+    except Exception:
+        return {"status": "degraded"}
