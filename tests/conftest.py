@@ -1,6 +1,10 @@
 import os
 
-os.environ["DATABASE_URL"] = "postgresql://postgres:password@localhost:5432/eldenring_test"
+TEST_DB_URL = os.environ.get(
+    "TEST_DATABASE_URL",
+    "postgresql://postgres:password@localhost:5432/eldenring_test",
+)
+os.environ["DATABASE_URL"] = TEST_DB_URL
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,7 +14,6 @@ from sqlalchemy.orm import sessionmaker
 from db.connection import Base, get_db
 from api.main import app
 
-TEST_DB_URL = "postgresql://postgres:password@localhost:5432/eldenring_test"
 test_engine = create_engine(TEST_DB_URL)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
 

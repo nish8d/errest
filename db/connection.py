@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -9,13 +11,28 @@ class Settings(BaseSettings):
     database_url: str
 
 
-settings = Settings()
-engine = create_engine(settings.database_url)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-
 class Base(DeclarativeBase):
     pass
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+@lru_cache
+def get_engine():
+    return create_engine(get_settings().database_url)
+
+
+@lru_cache
+def _get_sessionmaker():
+    return sessionmaker(autocommit=False, autoflush=False, bind=get_engine())
+
+
+def SessionLocal():
+    """Create a new Session bound to the lazily-initialised engine."""
+    return _get_sessionmaker()()
 
 
 def get_db():
