@@ -157,7 +157,7 @@ def test_delete_missing_returns_404(client, cfg):
 @pytest.mark.parametrize("created", ENTITY_CONFIGS, indirect=True, ids=IDS)
 def test_name_search_finds_record(client, created):
     cfg, item = created
-    data = client.get(f"/{cfg['prefix']}?name={item['name']}").json()["data"]
+    data = client.get(f"/{cfg['prefix']}", params={"name": item["name"]}).json()["data"]
     assert any(row["id"] == item["id"] for row in data)
 
 
