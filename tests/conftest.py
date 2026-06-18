@@ -27,14 +27,23 @@ def setup_test_db():
 
 @pytest.fixture
 def client(setup_test_db):
+    # Run each test inside an outer transaction that is rolled back on teardown,
+    # so every test starts from a clean database regardless of the commit()s in
+    # the route handlers. join_transaction_mode="create_savepoint" makes the
+    # session's commits land on savepoints inside the outer transaction.
+    connection = test_engine.connect()
+    transaction = connection.begin()
+    session = TestingSessionLocal(bind=connection, join_transaction_mode="create_savepoint")
+
     def override_get_db():
-        db = TestingSessionLocal()
-        try:
-            yield db
-        finally:
-            db.close()
+        yield session
 
     app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
+    try:
+        with TestClient(app) as c:
+            yield c
+    finally:
+        app.dependency_overrides.clear()
+        session.close()
+        transaction.rollback()
+        connection.close()

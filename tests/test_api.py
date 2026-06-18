@@ -302,6 +302,28 @@ def test_health_returns_ok(client):
     assert resp.json()["status"] == "ok"
 
 
+def test_health_degraded_returns_503():
+    from fastapi.testclient import TestClient
+    from api.main import app
+    from db.connection import get_db
+
+    class _BadSession:
+        def execute(self, *args, **kwargs):
+            raise RuntimeError("database unreachable")
+
+    def _bad_db():
+        yield _BadSession()
+
+    app.dependency_overrides[get_db] = _bad_db
+    try:
+        with TestClient(app) as c:
+            resp = c.get("/health")
+        assert resp.status_code == 503
+        assert resp.json()["status"] == "degraded"
+    finally:
+        app.dependency_overrides.clear()
+
+
 def test_cors_header_present(client):
     resp = client.get("/weapons", headers={"Origin": "http://example.com"})
     assert resp.headers.get("access-control-allow-origin") in ("*", "http://example.com")

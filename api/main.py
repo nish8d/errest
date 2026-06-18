@@ -2,6 +2,7 @@ import os
 
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -54,4 +55,6 @@ def health(db: Session = Depends(get_db)):
         db.execute(text("SELECT 1"))
         return {"status": "ok"}
     except Exception:
-        return {"status": "degraded"}
+        # Return 503 so load balancers / orchestrators detect the DB outage
+        # from the status code, not just the body.
+        return JSONResponse(status_code=503, content={"status": "degraded"})
