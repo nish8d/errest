@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 venv/
+.superpowers/
+
+# Private design docs, plans, and explanations — keep local, never commit
+docs/superpowers/
+code_explanation.md
