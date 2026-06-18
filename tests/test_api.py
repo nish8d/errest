@@ -225,3 +225,70 @@ def test_put_replaces_omitted_fields_with_null(client):
         assert body["weight"] is None
     finally:
         client.delete(f"/weapons/{created['id']}")
+
+
+# --- Filters exclude non-matching records (falsifiability) ---
+
+def test_category_filter_excludes_nonmatching(client):
+    match = client.post("/weapons", json={"name": "Cat Match", "category": "MatchCat"}).json()
+    other = client.post("/weapons", json={"name": "Cat Other", "category": "OtherCat"}).json()
+    try:
+        data = client.get("/weapons", params={"category": "MatchCat"}).json()["data"]
+        ids = [w["id"] for w in data]
+        assert match["id"] in ids
+        assert other["id"] not in ids
+    finally:
+        client.delete(f"/weapons/{match['id']}")
+        client.delete(f"/weapons/{other['id']}")
+
+
+# --- max_weight / max_cost upper-bound filters ---
+
+def test_max_weight_filter(client):
+    light = client.post("/weapons", json={"name": "Light", "weight": 1.0}).json()
+    heavy = client.post("/weapons", json={"name": "Heavy", "weight": 50.0}).json()
+    try:
+        ids = [w["id"] for w in client.get("/weapons", params={"max_weight": 2.0}).json()["data"]]
+        assert light["id"] in ids
+        assert heavy["id"] not in ids
+    finally:
+        client.delete(f"/weapons/{light['id']}")
+        client.delete(f"/weapons/{heavy['id']}")
+
+
+def test_max_cost_filter(client):
+    cheap = client.post("/sorceries", json={"name": "Cheap", "cost": 1}).json()
+    pricey = client.post("/sorceries", json={"name": "Pricey", "cost": 99}).json()
+    try:
+        ids = [s["id"] for s in client.get("/sorceries", params={"max_cost": 10}).json()["data"]]
+        assert cheap["id"] in ids
+        assert pricey["id"] not in ids
+    finally:
+        client.delete(f"/sorceries/{cheap['id']}")
+        client.delete(f"/sorceries/{pricey['id']}")
+
+
+# --- JSONB round-trips through the API unchanged ---
+
+def test_jsonb_round_trip(client):
+    payload = {"name": "JSON Weapon", "attack": [{"name": "Phy", "amount": 113}]}
+    created = client.post("/weapons", json=payload).json()
+    try:
+        got = client.get(f"/weapons/{created['id']}").json()
+        assert got["attack"] == [{"name": "Phy", "amount": 113}]
+    finally:
+        client.delete(f"/weapons/{created['id']}")
+
+
+# --- 422 validation ---
+
+def test_create_missing_name_returns_422(client):
+    assert client.post("/weapons", json={}).status_code == 422
+
+
+def test_create_wrong_type_returns_422(client):
+    assert client.post("/weapons", json={"name": "X", "weight": "heavy"}).status_code == 422
+
+
+def test_list_limit_zero_returns_422(client):
+    assert client.get("/weapons", params={"limit": 0}).status_code == 422
