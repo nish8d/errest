@@ -18,7 +18,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
-origins = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
+origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",")]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
