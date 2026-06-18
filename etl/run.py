@@ -15,7 +15,7 @@ def process_entity(session, entity: str) -> int:
     return upsert_dataframe(session, MODELS[entity], df)
 
 
-def run_pipeline(session):
+def run_pipeline(session) -> tuple[list[str], list[str]]:
     """Process every entity in isolation.
 
     Returns (loaded, failed) lists of entity names. A failure in one entity
