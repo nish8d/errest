@@ -20,7 +20,7 @@ def list_spirits(
     if name:
         query = query.filter(Spirit.name.ilike(f"%{name}%"))
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Spirit.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

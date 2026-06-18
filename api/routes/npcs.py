@@ -20,7 +20,7 @@ def list_npcs(
     if name:
         query = query.filter(NPC.name.ilike(f"%{name}%"))
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(NPC.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

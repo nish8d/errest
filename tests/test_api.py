@@ -37,13 +37,13 @@ ENTITY_CONFIGS = [
      "update": {"name": "Updated Location"},
      "filters": [("region", "TestRegion")]},
     {"prefix": "sorceries",
-     "create": {"name": "Test Sorcery", "cost": 20},
+     "create": {"name": "Test Sorcery", "type": "TestType", "cost": 20},
      "update": {"name": "Updated Sorcery"},
-     "filters": [("min_cost", 10)]},
+     "filters": [("min_cost", 10), ("type", "TestType")]},
     {"prefix": "incantations",
-     "create": {"name": "Test Incantation", "cost": 25},
+     "create": {"name": "Test Incantation", "type": "TestType", "cost": 25},
      "update": {"name": "Updated Incantation"},
-     "filters": [("min_cost", 10)]},
+     "filters": [("min_cost", 10), ("type", "TestType")]},
     {"prefix": "classes",
      "create": {"name": "Test Class"},
      "update": {"name": "Updated Class"}},
@@ -173,3 +173,38 @@ def test_filter_finds_record(client, cfg, param, value):
         assert any(row["id"] == item["id"] for row in data)
     finally:
         client.delete(f"/{cfg['prefix']}/{item['id']}")
+
+
+# --- Region filter is exact, not substring (verifies A3) ---
+
+def test_region_filter_is_exact(client):
+    a = client.post("/bosses", json={"name": "RX Boss", "region": "RegionExact"}).json()
+    b = client.post("/bosses", json={"name": "RY Boss", "region": "RegionExactExtra"}).json()
+    try:
+        data = client.get("/bosses", params={"region": "RegionExact"}).json()["data"]
+        ids = [row["id"] for row in data]
+        assert a["id"] in ids
+        assert b["id"] not in ids
+    finally:
+        client.delete(f"/bosses/{a['id']}")
+        client.delete(f"/bosses/{b['id']}")
+
+
+# --- Pagination is stable and offset/limit slice the ordered set (verifies A2) ---
+
+def test_pagination_stable_offset_limit(client):
+    ids = [client.post("/weapons", json={"name": f"Pag {i}"}).json()["id"] for i in range(3)]
+    try:
+        full = client.get("/weapons", params={"limit": 100, "offset": 0}).json()
+        order = [w["id"] for w in full["data"]]
+        page = client.get("/weapons", params={"limit": 2, "offset": 1}).json()["data"]
+        assert [w["id"] for w in page] == order[1:3]
+        # total is independent of the page window
+        t_small = client.get("/weapons", params={"limit": 1}).json()["total"]
+        t_big = client.get("/weapons", params={"limit": 100}).json()["total"]
+        assert t_small == t_big
+        # limit caps the page size
+        assert len(client.get("/weapons", params={"limit": 1}).json()["data"]) == 1
+    finally:
+        for i in ids:
+            client.delete(f"/weapons/{i}")

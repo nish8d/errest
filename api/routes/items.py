@@ -12,7 +12,7 @@ router = APIRouter(prefix="/items", tags=["items"])
 @router.get("", response_model=PaginatedResponse[ItemResponse])
 def list_items(
     name: Optional[str] = None,
-    type: Optional[str] = None,
+    type_: Optional[str] = Query(None, alias="type"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
@@ -20,10 +20,10 @@ def list_items(
     query = db.query(Item)
     if name:
         query = query.filter(Item.name.ilike(f"%{name}%"))
-    if type:
-        query = query.filter(Item.type == type)
+    if type_:
+        query = query.filter(Item.type == type_)
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Item.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

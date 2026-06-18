@@ -21,9 +21,9 @@ def list_locations(
     if name:
         query = query.filter(Location.name.ilike(f"%{name}%"))
     if region:
-        query = query.filter(Location.region.ilike(f"%{region}%"))
+        query = query.filter(Location.region == region)
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Location.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

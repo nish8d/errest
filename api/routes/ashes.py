@@ -23,7 +23,7 @@ def list_ashes(
     if affinity:
         query = query.filter(Ash.affinity == affinity)
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Ash.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

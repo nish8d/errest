@@ -29,7 +29,7 @@ def list_shields(
     if max_weight is not None:
         query = query.filter(Shield.weight <= max_weight)
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Shield.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

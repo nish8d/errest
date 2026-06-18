@@ -29,7 +29,7 @@ def list_armors(
     if max_weight is not None:
         query = query.filter(Armor.weight <= max_weight)
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Armor.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

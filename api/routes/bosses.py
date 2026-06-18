@@ -21,9 +21,9 @@ def list_bosses(
     if name:
         query = query.filter(Boss.name.ilike(f"%{name}%"))
     if region:
-        query = query.filter(Boss.region.ilike(f"%{region}%"))
+        query = query.filter(Boss.region == region)
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Boss.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

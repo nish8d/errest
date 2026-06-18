@@ -12,6 +12,7 @@ router = APIRouter(prefix="/sorceries", tags=["sorceries"])
 @router.get("", response_model=PaginatedResponse[SorceryResponse])
 def list_sorceries(
     name: Optional[str] = None,
+    type_: Optional[str] = Query(None, alias="type"),
     min_cost: Optional[int] = None,
     max_cost: Optional[int] = None,
     limit: int = Query(20, ge=1, le=100),
@@ -21,12 +22,14 @@ def list_sorceries(
     query = db.query(Sorcery)
     if name:
         query = query.filter(Sorcery.name.ilike(f"%{name}%"))
+    if type_:
+        query = query.filter(Sorcery.type == type_)
     if min_cost is not None:
         query = query.filter(Sorcery.cost >= min_cost)
     if max_cost is not None:
         query = query.filter(Sorcery.cost <= max_cost)
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Sorcery.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

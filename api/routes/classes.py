@@ -20,7 +20,7 @@ def list_classes(
     if name:
         query = query.filter(Class_.name.ilike(f"%{name}%"))
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Class_.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

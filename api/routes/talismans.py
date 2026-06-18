@@ -20,7 +20,7 @@ def list_talismans(
     if name:
         query = query.filter(Talisman.name.ilike(f"%{name}%"))
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Talisman.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 

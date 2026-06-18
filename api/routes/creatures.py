@@ -20,7 +20,7 @@ def list_creatures(
     if name:
         query = query.filter(Creature.name.ilike(f"%{name}%"))
     total = query.count()
-    items = query.offset(offset).limit(limit).all()
+    items = query.order_by(Creature.id).offset(offset).limit(limit).all()
     return {"data": items, "total": total, "limit": limit, "offset": offset}
 
 
